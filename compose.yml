@@ -1,0 +1,5 @@
+name: c-template
+
+services:
+  app:
+    image: ghcr.io/sn0wo2/c-template:${TAG:-latest}

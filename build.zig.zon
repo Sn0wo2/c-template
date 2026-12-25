@@ -1,0 +1,13 @@
+.{
+    .name = .c_template,
+    .version = "0.0.0",
+    .fingerprint = 0x86f3994864e89c27,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "test",
+        "LICENSE",
+    },
+}

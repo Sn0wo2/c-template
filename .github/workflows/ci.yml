@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      autofix: ${{ steps.patch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: mlugg/setup-zig@v2
+
+      - run: pipx install clang-format
+
+      - name: Apply lint fixes
+        id: lint
+        continue-on-error: true
+        run: zig build fmt
+
+      - name: Save lint fixes
+        uses: Sn0wo2/actions/lint-fixes@v1
+        id: patch
+        if: ${{ !cancelled() }}
+        with:
+          outcome: ${{ steps.lint.outcome }}
+
+      - run: zig build test
+
+      - run: zig build
+
+  autofix:
+    name: Autofix
+    needs: check
+    if: >-
+      !cancelled() && needs.check.outputs.autofix != '' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Update autofix pull request
+        uses: Sn0wo2/actions/autofix@v1
+        with:
+          name: c
+          body: Automated clang-format fixes from CI
+          changed: ${{ needs.check.outputs.autofix }}
+          token: ${{ secrets.AUTOFIX_TOKEN || github.token }}
