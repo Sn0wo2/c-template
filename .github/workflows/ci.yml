@@ -27,7 +27,7 @@ jobs:
 
       - uses: mlugg/setup-zig@v2
 
-      - run: pipx install clang-format
+      - run: command -v clang-format || pipx install clang-format
 
       - name: Apply lint fixes
         id: lint
@@ -41,9 +41,11 @@ jobs:
         with:
           outcome: ${{ steps.lint.outcome }}
 
-      - run: zig build test
+      - run: zig build test install
 
-      - run: zig build
+      - uses: Sn0wo2/actions/build-artifact@v1
+        with:
+          files: zig-out/bin/c-template
 
   autofix:
     name: Autofix

@@ -48,7 +48,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         if: &check steps.release.outputs.skip != 'true' && steps.ci.outputs.reused != 'true'
 
-      - run: pipx install clang-format
+      - run: command -v clang-format || pipx install clang-format
         if: *check
 
       - name: Check the release candidate
@@ -103,7 +103,7 @@ jobs:
             dist/artifacts.json
             dist/metadata.json
           compression-level: 0
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
 
   release:
