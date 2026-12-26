@@ -13,7 +13,10 @@ builds:
       - aarch64-windows-gnu
 
 archives:
-  - format_overrides:
+  - formats: [tar.zst]
+    zstd:
+      level: better
+    format_overrides:
       - goos: windows
         formats: [zip]
     files:
