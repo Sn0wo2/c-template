@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      autofix: ${{ steps.patch.outputs.changed }}
+      autofix: ${{ steps.patch.outputs.autofix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +39,7 @@ jobs:
         id: patch
         if: ${{ !cancelled() }}
         with:
+          name: &tool c
           outcome: ${{ steps.lint.outcome }}
 
       - run: zig build test install
@@ -61,7 +62,7 @@ jobs:
       - name: Update autofix pull request
         uses: Sn0wo2/actions/autofix@v1
         with:
-          name: c
+          name: *tool
           body: Automated clang-format fixes from CI
           changed: ${{ needs.check.outputs.autofix }}
           token: ${{ secrets.AUTOFIX_TOKEN || github.token }}

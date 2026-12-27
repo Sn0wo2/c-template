@@ -1,9 +1,9 @@
 const std = @import("std");
 
-const c_flags = [_][]const u8{ "-std=c23", "-Wall", "-Wextra", "-Wpedantic", "-Werror" };
-const c_files = [_][]const u8{ "src/greeting.h", "src/greeting.c", "src/main.c", "test/greeting_test.c" };
-
 pub fn build(b: *std.Build) void {
+    const c_flags = [_][]const u8{ "-std=c23", "-Wall", "-Wextra", "-Wpedantic", "-Werror" };
+    const c_files = [_][]const u8{ "src/greeting.h", "src/greeting.c", "src/main.c", "test/greeting_test.c" };
+
     const module: std.Build.Module.CreateOptions = .{
         .target = b.standardTargetOptions(.{}),
         .optimize = b.standardOptimizeOption(.{}),
@@ -18,7 +18,6 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(exe);
 
     const run = b.addRunArtifact(exe);
-    run.step.dependOn(b.getInstallStep());
     run.addPassthruArgs();
     b.step("run", "Run the app").dependOn(&run.step);
 
@@ -32,18 +31,15 @@ pub fn build(b: *std.Build) void {
 
     const zig_files = [_]std.Build.LazyPath{ b.path("build.zig"), b.path("build.zig.zon") };
 
-    const fmt = b.step("fmt", "Format source files");
-    fmt.dependOn(&b.addFmt(.{ .paths = &zig_files }).step);
-    fmt.dependOn(clangFormat(b, &.{"-i"}));
-
-    const lint = b.step("lint", "Check source formatting");
-    lint.dependOn(&b.addFmt(.{ .paths = &zig_files, .check = true }).step);
-    lint.dependOn(clangFormat(b, &.{ "--dry-run", "--Werror" }));
-}
-
-fn clangFormat(b: *std.Build, args: []const []const u8) *std.Build.Step {
-    const run = b.addSystemCommand(&.{"clang-format"});
-    run.addArgs(args);
-    for (c_files) |file| run.addFileArg(b.path(file));
-    return &run.step;
+    for ([_]bool{ false, true }) |check| {
+        const step = if (check)
+            b.step("lint", "Check source formatting")
+        else
+            b.step("fmt", "Format source files");
+        const format = b.addSystemCommand(&.{"clang-format"});
+        format.addArgs(if (check) &.{ "--dry-run", "--Werror" } else &.{"-i"});
+        for (c_files) |file| format.addFileArg(b.path(file));
+        step.dependOn(&format.step);
+        step.dependOn(&b.addFmt(.{ .paths = &zig_files, .check = check }).step);
+    }
 }
