@@ -1,7 +1,25 @@
 const std = @import("std");
 
 pub fn build(b: *std.Build) void {
-    const c_flags = [_][]const u8{ "-std=c23", "-Wall", "-Wextra", "-Wpedantic", "-Werror" };
+    const c_flags = [_][]const u8{
+        "-std=c23",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-Wcast-align",
+        "-Wcast-qual",
+        "-Wcomma",
+        "-Wconditional-uninitialized",
+        "-Wconversion",
+        "-Wformat=2",
+        "-Wimplicit-fallthrough",
+        "-Wmissing-prototypes",
+        "-Wmissing-variable-declarations",
+        "-Wshadow",
+        "-Wundef",
+        "-Wunreachable-code",
+    };
     const c_files = [_][]const u8{ "src/greeting.h", "src/greeting.c", "src/main.c", "test/greeting_test.c" };
 
     const module: std.Build.Module.CreateOptions = .{
